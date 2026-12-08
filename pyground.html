@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pyground – learn Python in your browser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8edf1;--panel:#fff;--ink:#14212b;--muted:#586976;--line:#cfd8df;--accent:#2b6cb0;--warn:#b93a12;--ok:#1b7a4b;--ed:#0f1b24;--r:8px;
+--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 20px;background:var(--ink);color:#e8edf1}
+header h1{margin:0;font-size:20px;font-weight:600;letter-spacing:.2px}
+header h1 span{color:#f2c94c}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;color:#b9c7d1;padding:8px 14px;border-radius:var(--r);font:inherit;cursor:pointer}
+nav button[aria-selected=true]{background:#e8edf1;color:var(--ink);font-weight:600}
+#st{margin-left:auto;font-size:13px;color:#b9c7d1}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.tab{display:none}.tab.on{display:block}
+button,select,input{font:inherit}
+.btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:var(--r);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.run{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.run:disabled{opacity:.5;cursor:wait}
+.code{display:grid;grid-template-columns:190px 1fr;gap:14px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px;align-self:start}
+aside h2,.pane h2{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+#files{list-style:none;margin:0 0 10px;padding:0}
+#files li{padding:6px 8px;border-radius:6px;cursor:pointer;font:13px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#files li:hover{background:var(--bg)}
+#files li.on{background:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ed{display:flex;height:340px;background:var(--ed);border-radius:var(--r);overflow:hidden}
+#gut,#hl,#src{font:14px/21px var(--mono);padding:12px;margin:0}
+#gut{width:46px;text-align:right;color:#5d7385;overflow:hidden;white-space:pre;user-select:none;padding-right:8px}
+#gut b{color:#ff6b5a;font-weight:500}
+.box{position:relative;flex:1;overflow:hidden}
+#hl,#src{position:absolute;inset:0;white-space:pre;tab-size:4;border:0;overflow:auto;width:100%;height:100%}
+#hl{color:#d6e2ea;overflow:hidden;pointer-events:none}
+#src{background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none}
+#src::selection{background:rgba(125,207,255,.3)}
+#lh{position:absolute;left:0;right:0;height:21px;background:rgba(255,90,70,.25);display:none}
+#hl .k{color:#ff9e64}#hl .s{color:#9ece6a}#hl .c{color:#6b8294;font-style:italic}#hl .n{color:#e0af68}#hl .b{color:#7dcfff}#hl .d{color:#bb9af7}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:170px;max-height:300px;overflow:auto}
+#out{margin:0;font:13px/1.5 var(--mono);white-space:pre-wrap}
+#out .e{color:var(--warn)}
+.fb{border-left:4px solid var(--warn);background:#fbf1ed;padding:8px 10px;border-radius:0 6px 6px 0;margin-bottom:8px;font-size:14px}
+.fb.ok{border-color:var(--ok);background:#edf7f1}.fb.hint{border-color:#c98a00;background:#fdf6e3}
+.fb b{display:block}.fb code,.ex{font:13px var(--mono);background:rgba(0,0,0,.07);padding:1px 5px;border-radius:4px}
+.fb .ex{display:block;margin-top:4px;padding:5px 8px;white-space:pre-wrap}
+.fb[data-l]{cursor:pointer}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;max-width:680px}
+.card h2{margin:0 0 4px;font-size:19px}
+.q{white-space:pre-wrap;font-size:17px;margin:14px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.good{background:#dff3e8;border-color:var(--ok)}.opt.bad{background:#f9e0d8;border-color:var(--warn)}
+.prog{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--accent)}
+.docs{max-width:820px}
+.docs input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;padding:0 14px}
+summary{cursor:pointer;padding:11px 0;font-weight:600}
+details pre{background:var(--ed);color:#d6e2ea;padding:12px;border-radius:6px;font:13px/1.5 var(--mono);overflow:auto}
+details p{margin:0 0 10px;color:var(--muted)}details .btn{margin-bottom:12px}
+@media(max-width:760px){.code,.two{grid-template-columns:1fr}#st{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Py<span>ground</span></h1>
+  <nav role="tablist">
+    <button role="tab" data-tab="code" aria-selected="true">Code</button>
+    <button role="tab" data-tab="quiz" aria-selected="false">Practice quiz</button>
+    <button role="tab" data-tab="docs" aria-selected="false">Reference</button>
+  </nav>
+  <span id="st">Loading Python…</span>
+</header>
+<main>
+<section id="tab-code" class="tab on">
+  <div class="code">
+    <aside>
+      <h2>Your files</h2>
+      <ul id="files"></ul>
+      <div class="row">
+        <button class="btn" id="bNew">New</button><button class="btn" id="bRen">Rename</button>
+        <button class="btn" id="bDel">Delete</button><button class="btn" id="bDl">Download</button>
+      </div>
+    </aside>
+    <div>
+      <div class="bar">
+        <button class="btn run" id="bRun" disabled>Run ▶</button>
+        <select class="btn" id="tpl" aria-label="Start from a template"><option value="">Start from a template…</option></select>
+        <span style="color:var(--muted);font-size:13px">Ctrl/⌘ + Enter runs · saves automatically</span>
+      </div>
+      <div class="ed">
+        <div id="gut"></div>
+        <div class="box"><div id="lh"></div><pre id="hl" aria-hidden="true"></pre>
+          <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor"></textarea></div>
+      </div>
+      <div class="two">
+        <div class="pane"><h2>Output</h2><pre id="out"></pre></div>
+        <div class="pane"><h2>Feedback</h2><div id="fb"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-quiz" class="tab"><div class="card" id="quiz"></div></section>
+
+<section id="tab-docs" class="tab"><div class="docs">
+  <input id="dq" type="search" placeholder="Search the reference (try “loop”, “list”, “class”)" aria-label="Search reference">
+  <div id="dl"></div>
+</div></section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const KW="False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" ");
+const BI="print len range input int str float bool list dict set tuple sum min max abs round sorted enumerate zip map filter type isinstance open reversed any all".split(" ");
+
+/* ---------- Syntax highlighting ---------- */
+const STR=/(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fFrRbB]?"(?:\\.|[^"\\\n])*"|[fFrRbB]?'(?:\\.|[^'\\\n])*')/.source;
+const RX=new RegExp(STR+"|\\b("+KW.join("|")+")\\b|\\b("+BI.join("|")+")\\b(?=\\()|(\\b\\d+(?:\\.\\d+)?\\b)|(^[ \\t]*@\\w+)","gm");
+const hl=code=>esc(code).replace(RX,(m,c,s,k,b,n)=>`<span class="${c?"c":s?"s":k?"k":b?"b":n?"n":"d"}">${m}</span>`)+"\n";
+
+/* ---------- Templates ---------- */
+const TPL={
+"Hello & variables":`name = "Ada"
+age = 28
+print("Hello,", name)
+print(f"{name} will be {age + 1} next year")`,
+"Loops":`for i in range(1, 6):
+    print(i, "squared is", i ** 2)
+
+count = 3
+while count > 0:
+    print("Countdown:", count)
+    count -= 1
+print("Liftoff!")`,
+"FizzBuzz":`for n in range(1, 21):
+    if n % 15 == 0:
+        print("FizzBuzz")
+    elif n % 3 == 0:
+        print("Fizz")
+    elif n % 5 == 0:
+        print("Buzz")
+    else:
+        print(n)`,
+"Functions":`def area(width, height=1):
+    """Return the area of a rectangle."""
+    return width * height
+
+print(area(3, 4))
+print(area(5))`,
+"Lists & dictionaries":`fruits = ["apple", "banana", "cherry"]
+fruits.append("date")
+print(fruits[0], fruits[-1], len(fruits))
+
+stock = {"apple": 5, "banana": 0}
+stock["cherry"] = 12
+for item, qty in stock.items():
+    print(item, "->", qty)`,
+"Classes":`class Dog:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return f"{self.name} says woof!"
+
+rex = Dog("Rex")
+print(rex.speak())`,
+"Handling errors":`try:
+    number = int("abc")
+except ValueError:
+    print("That wasn't a number, using 0 instead")
+    number = 0
+finally:
+    print("Done, number is", number)`,
+"Fibonacci (recursion)":`def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print([fib(i) for i in range(10)])`,
+"Ask the user (input)":`name = input("What is your name? ")
+age = int(input("How old are you? "))
+print(f"Nice to meet you, {name}! Next year you'll be {age + 1}.")`,
+"Fix me: missing colon":`def greet(name)
+    print("Hello, " + name)
+
+greet("Sam")`,
+"Fix me: name & type bugs":`total = 0
+for n in [1, 2, 3]:
+    total = total + n
+print("Total: " + total)
+print(totl)`
+};
+
+/* ---------- Lint (runs before Python, even offline) ---------- */
+function lint(code){
+  const out=[],lines=code.split("\n");
+  const blank=code.replace(/#[^\n]*|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,m=>m.replace(/[^\n]/g," "));
+  const bl=blank.split("\n"),stack=[],pair={")":"(","]":"[","}":"{"};
+  bl.forEach((t,i)=>{
+    const bal=(t.match(/[(\[{]/g)||[]).length-(t.match(/[)\]}]/g)||[]).length;
+    if(/^\s*(if|elif|else|for|while|def|class|try|except|finally|with)\b/.test(t)&&!t.includes(":")&&bal===0)
+      out.push({line:i+1,t:"Missing colon",f:"Statements like if, for, while and def must end with a colon (:).",ex:t.trim()+":"});
+    if(/^\s*(if|elif|while)\s[^=!<>:]*[^=!<>:+\-*\/]=(?!=)/.test(t))
+      out.push({line:i+1,t:"Single = inside a condition",f:"Use == to compare values. A single = assigns a value.",ex:"if x == 5:"});
+    if(/^\s*print\s+[^\s=(]/.test(t))
+      out.push({line:i+1,t:"print needs parentheses",f:"In Python 3, print is a function.",ex:'print("hello")'});
+    t.split("").forEach(ch=>{ if("([{".includes(ch))stack.push([ch,i+1]); else if(pair[ch]){ const top=stack.pop();
+      if(!top||top[0]!==pair[ch]) out.push({line:i+1,t:`Unmatched "${ch}"`,f:"Check that every opening bracket has a matching closing bracket of the same kind."}); }});
+  });
+  stack.forEach(([ch,l])=>out.push({line:l,t:`"${ch}" is never closed`,f:"Add the matching closing bracket."}));
+  const tabs=lines.some(l=>/^\t/.test(l)),sp=lines.some(l=>/^ /.test(l));
+  if(tabs&&sp)out.push({line:lines.findIndex(l=>/^\t/.test(l))+1,t:"Tabs and spaces mixed",f:"Pick one for indentation. Four spaces is the Python standard."});
+  return out.filter((o,i,a)=>a.findIndex(p=>p.line===o.line&&p.t===o.t)===i).slice(0,6);
+}
+
+/* ---------- Automated feedback for runtime errors ---------- */
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function advise(type,m,code){
+  let t=type,f="Read the message above and check the line that is marked.",ex="";
+  const has=r=>r.test(m);
+  if(type==="NameError"){
+    const n=(m.match(/'(.+?)'/)||[])[1]||"",ids=[...new Set((code.match(/[A-Za-z_]\w*/g)||[]).concat(BI))].filter(x=>x!==n);
+    const best=ids.map(x=>[lev(x.toLowerCase(),n.toLowerCase()),x]).sort((a,b)=>a[0]-b[0])[0];
+    t=`"${n}" isn't defined`;
+    f=best&&best[0]<=2?`Did you mean "${best[1]}"? Check spelling and capitalization: Python is case-sensitive.`:`Create "${n}" before you use it (for example ${n} = 0), or add quotes if you meant text.`;
+  }else if(type==="TypeError"){
+    if(has(/concatenate|must be str/)){t="Mixing text and numbers";f="Convert the number with str(), or use an f-string.";ex='print(f"Total: {total}")'}
+    else if(has(/unsupported operand/)){t="Incompatible types in a calculation";f="Both sides need compatible types. Convert with int(), float() or str().";ex='int("5") + 3'}
+    else if(has(/not callable/)){t="Calling something that isn't a function";f="You used () on a value. Check for a variable that reuses a function name (like list or str) or a missing operator such as *."}
+    else if(has(/missing \d+ required/)){t="Missing function arguments";f="Pass a value for every parameter, or give parameters default values.";ex="def greet(name, greeting='Hi'):"}
+    else if(has(/positional argument/)){t="Wrong number of arguments";f="Match the number of values you pass to the parameters in the def line."}
+    else if(has(/not subscriptable/)){t="Using [] on the wrong type";f="Square brackets work on lists, strings, tuples and dicts. The value may be None or a number; print(type(x)) to check."}
+    else if(has(/not iterable/)){t="Can't loop over this value";f="for loops need a list, string, range, etc. To loop over a number, use range(n).";ex="for i in range(5):"}
+    else f="A value has the wrong type for this operation. print(type(x)) can reveal it.";
+  }else if(type==="ZeroDivisionError"){t="Dividing by zero";f="Check the divisor before dividing.";ex="if b != 0:\n    print(a / b)"}
+  else if(type==="IndexError"){t="Index out of range";f="Lists start at 0, so the last valid index is len(items) - 1. Use items[-1] for the last item.";ex="for item in items:\n    print(item)"}
+  else if(type==="KeyError"){t="Key not found in dictionary";f="Check the spelling, test with in, or use .get() with a default.";ex='stock.get("apple", 0)'}
+  else if(type==="ValueError"){t="Value can't be converted";f=has(/invalid literal/)?"The text isn't a valid number. Check it with .isdigit() or wrap int() in try/except.":"The value has the right type but an unacceptable content.";ex="try:\n    n = int(text)\nexcept ValueError:\n    n = 0"}
+  else if(type==="AttributeError"){t="Attribute or method doesn't exist";f=has(/NoneType/)?"A variable is None, often because a function forgot to return a value.":"Check the spelling and that the value is the type you expect. dir(x) lists what's available."}
+  else if(type==="ModuleNotFoundError"||type==="ImportError"){t="Module not available";f="This runs in your browser, so only the standard library and some Pyodide packages are available. Check the module name."}
+  else if(type==="UnboundLocalError"){t="Variable used before assignment inside a function";f="Assign the variable inside the function first, or pass it in as a parameter."}
+  else if(type==="RecursionError"){t="Function calls itself forever";f="Add a base case that returns without calling the function again.";ex="if n < 2:\n    return n"}
+  else if(type==="FileNotFoundError"){t="File doesn't exist";f="The browser has a virtual file system. Create the file first with open('x.txt', 'w')."}
+  else if(type==="IndentationError"||type==="TabError"){
+    if(has(/expected an indented/)){t="Missing indented block";f="Indent the lines after a colon by four spaces, or use pass as a placeholder.";ex="if x > 0:\n    print(x)"}
+    else if(has(/unexpected indent/)){t="Unexpected indentation";f="Remove the extra spaces at the start of this line."}
+    else{t="Inconsistent indentation";f="Make lines in the same block start in the same column. Use spaces only."}
+  }else if(type==="SyntaxError"){
+    if(has(/expected ':'/)){t="Missing colon";f="End if, for, while, def and class lines with a colon.";ex="if x > 3:"}
+    else if(has(/never closed/)){t="Bracket never closed";f="Add the matching ), ] or } (the marked line may be after the real problem)."}
+    else if(has(/unterminated string/)){t="String isn't closed";f="Add the closing quote at the end of the text."}
+    else if(has(/Missing parentheses/)){t="print needs parentheses";f="Write print as a function call.";ex='print("hello")'}
+    else if(has(/forgot a comma/)){t="Probably a missing comma";f="Separate items in lists, dicts and function calls with commas.";ex="[1, 2, 3]"}
+    else if(has(/Maybe you meant '=='|cannot assign/)){t="= used instead of ==";f="Use == to compare and = to assign.";ex="if x == 5:"}
+    else{t="Invalid syntax";f="Look at the marked line and the line above it for a missing colon, comma, quote or bracket."}
+  }
+  return {t,f,ex};
+}
+
+/* ---------- Files (LocalStorage) ---------- */
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let files=LS.get("pyg.files",null)||{"hello.py":TPL["Hello & variables"]},active=LS.get("pyg.active","hello.py");
+if(!files[active])active=Object.keys(files)[0];
+const src=$("#src"),pre=$("#hl"),gut=$("#gut"),lh=$("#lh");
+const persist=()=>{LS.set("pyg.files",files);LS.set("pyg.active",active)};
+function uniq(n){let b=n.replace(/\.py$/,""),k=n,i=2;while(files[k])k=`${b}-${i++}.py`;return k}
+function renderFiles(){$("#files").innerHTML=Object.keys(files).map(n=>`<li class="${n===active?"on":""}" data-n="${esc(n)}" title="${esc(n)}">${esc(n)}</li>`).join("")}
+function openFile(n){active=n;src.value=files[n];persist();renderFiles();render();clearRun()}
+function newFile(name,code){const n=uniq(name);files[n]=code;openFile(n)}
+$("#files").onclick=e=>{const li=e.target.closest("li");if(li)openFile(li.dataset.n)};
+$("#bNew").onclick=()=>{let n=prompt("File name","untitled.py");if(!n)return;if(!/\.py$/.test(n))n+=".py";newFile(n,"# New file\n")};
+$("#bRen").onclick=()=>{let n=prompt("Rename to",active);if(!n||n===active)return;if(!/\.py$/.test(n))n+=".py";if(files[n]){alert("A file with that name already exists.");return}
+  files[n]=files[active];delete files[active];openFile(n)};
+$("#bDel").onclick=()=>{if(!confirm(`Delete ${active}? This can't be undone.`))return;delete files[active];if(!Object.keys(files).length)files["main.py"]="";openFile(Object.keys(files)[0])};
+$("#bDl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([src.value],{type:"text/x-python"}));a.download=active;a.click();URL.revokeObjectURL(a.href)};
+$("#tpl").innerHTML+=Object.keys(TPL).map(k=>`<option>${esc(k)}</option>`).join("");
+$("#tpl").onchange=e=>{const k=e.target.value;if(k)newFile(k.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".py",TPL[k]);e.target.value=""};
+
+/* ---------- Editor ---------- */
+let errLine=0,lintT;
+function render(){
+  pre.innerHTML=hl(src.value);
+  const n=src.value.split("\n").length;
+  gut.innerHTML=Array.from({length:n},(_,i)=>i+1===errLine?`<b>${i+1}</b>`:i+1).join("\n");
+  mark();sync();
+}
+function sync(){pre.scrollTop=gut.scrollTop=src.scrollTop;pre.scrollLeft=src.scrollLeft;mark()}
+function mark(){if(errLine){lh.style.display="block";lh.style.top=(12+(errLine-1)*21-src.scrollTop)+"px"}else lh.style.display="none"}
+const ins=t=>{src.setRangeText(t,src.selectionStart,src.selectionEnd,"end");onEdit()};
+function onEdit(){files[active]=src.value;persist();errLine=0;render();clearTimeout(lintT);lintT=setTimeout(()=>showFb(null,lint(src.value)),600)}
+src.addEventListener("input",onEdit);
+src.addEventListener("scroll",sync);
+src.addEventListener("keydown",e=>{
+  if(e.key==="Tab"){e.preventDefault();ins("    ")}
+  else if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+  else if(e.key==="Enter"){e.preventDefault();const s=src.selectionStart,ls=src.value.lastIndexOf("\n",s-1)+1,line=src.value.slice(ls,s);
+    ins("\n"+line.match(/^\s*/)[0]+(/:\s*$/.test(line)?"    ":""))}
+});
+
+/* ---------- Feedback + output ---------- */
+function showFb(err,hints,ok){
+  const h=[];
+  if(err)h.push(`<div class="fb" ${err.line?`data-l="${err.line}"`:""}><b>${esc(err.type)}: ${esc(err.adv.t)}${err.line?` (line ${err.line})`:""}</b>${esc(err.adv.f)}${err.adv.ex?`<span class="ex">${esc(err.adv.ex)}</span>`:""}</div>`);
+  else if(ok)h.push(`<div class="fb ok"><b>Ran without errors</b>Try changing a value and running again.</div>`);
+  (hints||[]).forEach(x=>h.push(`<div class="fb hint" data-l="${x.line}"><b>${esc(x.t)} (line ${x.line})</b>${esc(x.f)}${x.ex?`<span class="ex">${esc(x.ex)}</span>`:""}</div>`));
+  $("#fb").innerHTML=h.join("")||`<div class="fb ok"><b>No issues spotted</b>Press Run to test your code.</div>`;
+}
+$("#fb").onclick=e=>{const c=e.target.closest("[data-l]");if(c){errLine=+c.dataset.l;render();src.focus()}};
+const out=(s,c)=>{const o=$("#out"),sp=document.createElement("span");if(c)sp.className=c;sp.textContent=s+"\n";o.appendChild(sp)};
+function clearRun(){$("#out").textContent="";errLine=0;showFb(null,lint(src.value));render()}
+
+/* ---------- Pyodide ---------- */
+let py=null;
+async function boot(){
+  try{
+    const bases=["https://cdn.jsdelivr.net/pyodide/v0.26.4/full/","https://cdn.jsdelivr.net/npm/pyodide@0.26.4/","https://cdnjs.cloudflare.com/ajax/libs/pyodide/0.26.4/"],errs=[];
+    for(const b of bases){
+      try{
+        await new Promise((ok,no)=>{const t=document.createElement("script");t.src=b+"pyodide.js";t.onload=ok;t.onerror=()=>no(new Error("could not download "+t.src));document.head.appendChild(t)});
+        py=await loadPyodide({indexURL:b});break;
+      }catch(e){errs.push(e.message||String(e))}
+    }
+    if(!py)throw new Error(errs.join(" | "));
+    py.setStdout({batched:s=>out(s)});py.setStderr({batched:s=>out(s,"e")});
+    window.pyPrompt=p=>{const v=prompt(p||"Input");out((p||"")+(v??""));return v??""};
+    await py.runPythonAsync("import builtins,js\nbuiltins.input=lambda p='': js.pyPrompt(str(p))");
+    $("#st").textContent="Python ready";$("#bRun").disabled=false;
+  }catch(e){console.error(e);pyFail(e)}
+}
+function pyFail(e){$("#st").textContent="Python failed to load";$("#fb").innerHTML=`<div class="fb"><b>Can't start Pyodide</b>${e?esc(e.message||e)+" ":""}Check your connection and reload. The editor, files, quiz and reference still work.</div>`}
+async function run(){
+  if(!py)return;
+  const code=src.value,hints=lint(code);
+  $("#out").textContent="";errLine=0;$("#bRun").disabled=true;
+  let g=null;
+  try{g=py.runPython("{'__name__': '__main__'}");await py.runPythonAsync(code,{globals:g});render();showFb(null,hints,true)}
+  catch(e){
+    const msg=String(e.message||e),last=msg.trim().split("\n").pop(),m=last.match(/^([\w.]+):\s?(.*)$/)||[0,last,""];
+    const type=m[1].split(".").pop(),ls=[...msg.matchAll(/File "<exec>", line (\d+)/g)],line=ls.length?+ls[ls.length-1][1]:0;
+    const i=msg.indexOf('File "<exec>"');out(i>=0?msg.slice(i):msg,"e");
+    errLine=line;render();
+    showFb({type,line,adv:advise(type,m[2],code)},hints.filter(h=>h.line!==line));
+  }finally{try{g&&g.destroy()}catch{}$("#bRun").disabled=false}
+}
+$("#bRun").onclick=run;
+
+/* ---------- Quiz ---------- */
+const QZ=[
+["What does type(3.0) report?",["int","float","str","decimal"],1,"Numbers with a decimal point are floats."],
+["Which line correctly starts a loop?",["for i in range(3):","for i in range(3)","loop i in 3:","for (i = 0; i < 3; i++)"],0,"Python loops use for ... in ... and end with a colon."],
+["What does len([4, 5, 6]) return?",["2","3","6","15"],1,"len counts the items in the list: three."],
+["What is 7 // 2?",["3.5","3","4","1"],1,"// is floor division: it drops the remainder."],
+["Which one creates a dictionary?",["[1, 2]",'{"a": 1}',"(1, 2)","{1, 2}"],1,"Dictionaries use curly braces with key: value pairs."],
+["What is the index of the first item in a list?",["0","1","-1","first"],0,"Python counts from zero."],
+["What does this print?\n\nx = 5\nprint('big' if x > 3 else 'small')",["big","small","True","Nothing"],0,"5 > 3 is true, so the first value is chosen."],
+["Which keyword defines a function?",["func","define","def","function"],2,"def name(parameters): starts a function."],
+["Which is a valid f-string?",['"Hi {name}"','f"Hi {name}"','"Hi" + {name}','f"Hi" name'],1,"Put f before the quotes to embed values in {braces}."],
+["What does 'abc'.upper() return?",["'abc'","'Abc'","'ABC'","An error"],2,"upper() returns an upper-case copy of the string."]];
+let qi=0,qs=0;
+function renderQuiz(){
+  const el=$("#quiz"),best=LS.get("pyg.best",null);
+  if(qi>=QZ.length){
+    if(best===null||qs>best)LS.set("pyg.best",qs);
+    el.innerHTML=`<h2>You scored ${qs} out of ${QZ.length}</h2><p>Best score: ${Math.max(qs,best??0)}. ${qs>=8?"Strong work.":"Review the Reference tab, then try again."}</p><button class="btn run" id="qr">Try again</button>`;
+    $("#qr").onclick=()=>{qi=qs=0;renderQuiz()};return;
+  }
+  const [q,o,a]=QZ[qi];
+  el.innerHTML=`<div class="prog"><i style="width:${qi/QZ.length*100}%"></i></div><h2 style="margin-top:14px">Question ${qi+1} of ${QZ.length}</h2>
+  <div class="q">${esc(q)}</div>${o.map((t,i)=>`<button class="opt" data-i="${i}">${esc(t)}</button>`).join("")}<div id="qx"></div>`;
+  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;if(i===a)qs++;
+    el.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j===a)x.classList.add("good");else if(x===b)x.classList.add("bad")});
+    $("#qx").innerHTML=`<p><b>${i===a?"Correct.":"Not quite."}</b> ${esc(QZ[qi][3])}</p><button class="btn run" id="qn">${qi===QZ.length-1?"See score":"Next question"}</button>`;
+    $("#qn").onclick=()=>{qi++;renderQuiz()};
+  });
+}
+
+/* ---------- Reference ---------- */
+const DOCS=[
+["Variables & types","A variable is a name for a value. Python figures out the type itself.",`age = 30          # int
+price = 9.99      # float
+name = "Ada"      # str
+done = False      # bool
+print(type(age))`],
+["Strings & f-strings","Join, slice and format text. f-strings embed values with {braces}.",`s = "hello"
+print(s.upper(), s[0], s[1:3], len(s))
+print(f"{s} has {len(s)} letters")`],
+["Numbers & operators","Arithmetic works as expected; // floors and % gives the remainder.",`print(7 + 2, 7 - 2, 7 * 2, 7 / 2)
+print(7 // 2, 7 % 2, 2 ** 3)`],
+["Conditionals","Choose what runs with if, elif and else. Indentation marks the block.",`score = 72
+if score >= 90:
+    print("A")
+elif score >= 70:
+    print("B")
+else:
+    print("Keep going")`],
+["Loops","for repeats over a sequence; while repeats until a condition fails.",`for letter in "abc":
+    print(letter)
+n = 0
+while n < 3:
+    n += 1
+print(n)`],
+["Lists","Ordered, changeable collections. Index from 0.",`nums = [3, 1, 2]
+nums.append(4)
+nums.sort()
+print(nums, nums[0], nums[-1])`],
+["Dictionaries","Look up values by key.",`ages = {"Ada": 36, "Linus": 28}
+ages["Grace"] = 85
+print(ages["Ada"], ages.get("Bob", "unknown"))
+for k, v in ages.items():
+    print(k, v)`],
+["Tuples & sets","Tuples can't change. Sets hold unique items.",`point = (3, 4)
+x, y = point
+print(x, y)
+print(set([1, 1, 2, 3]))`],
+["Functions","Package code you want to reuse. return sends a value back.",`def add(a, b=0):
+    return a + b
+
+print(add(2, 3), add(5))`],
+["Classes","Bundle data and behaviour together.",`class Counter:
+    def __init__(self):
+        self.n = 0
+    def tick(self):
+        self.n += 1
+
+c = Counter()
+c.tick()
+print(c.n)`],
+["Errors: try / except","Catch problems so your program keeps going.",`try:
+    print(10 / 0)
+except ZeroDivisionError:
+    print("Can't divide by zero")`],
+["Comprehensions","A short way to build a list.",`squares = [n * n for n in range(5)]
+evens = [n for n in range(10) if n % 2 == 0]
+print(squares, evens)`],
+["Imports","Use the standard library with import.",`import math, random
+print(math.sqrt(16), math.pi)
+print(random.choice(["a", "b", "c"]))`],
+["Asking for input","input() always returns text. Convert it with int() or float().",`age = int(input("Age? "))
+print("Next year:", age + 1)`]];
+function renderDocs(q=""){
+  q=q.toLowerCase();
+  $("#dl").innerHTML=DOCS.map((d,i)=>[d,i]).filter(([d])=>!q||(d[0]+d[1]+d[2]).toLowerCase().includes(q))
+    .map(([d,i])=>`<details><summary>${esc(d[0])}</summary><p>${esc(d[1])}</p><pre>${hl(d[2])}</pre><button class="btn" data-i="${i}">Open in editor</button></details>`).join("")||"<p>No matches.</p>";
+}
+$("#dq").oninput=e=>renderDocs(e.target.value);
+$("#dl").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const d=DOCS[b.dataset.i];
+  newFile(d[0].toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".py",d[2]);show("code")};
+
+/* ---------- Tabs & init ---------- */
+function show(t){document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+t));
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t))}
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.tab)};
+renderFiles();src.value=files[active];render();showFb(null,lint(src.value));renderQuiz();renderDocs();boot();
+</script>
+</body>
+</html>
